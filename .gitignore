@@ -1,0 +1,16 @@
+node_modules/
+dist/
+.vercel/
+coverage/
+.vitest/
+*.local
+.env
+.env.*
+!.env.example
+*.tsbuildinfo
+.DS_Store
+
+# Local workspace configuration
+.agents/
+.codex/
+.aws/

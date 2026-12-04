@@ -1,0 +1,9 @@
+.agents/
+.codex/
+.aws/
+.env
+.env.*
+coverage/
+.vitest/
+dist/
+*.tsbuildinfo
