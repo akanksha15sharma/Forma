@@ -84,12 +84,8 @@ describe('message rendering', () => {
     const { container } = render(
       <MarkdownMessage content={`\`\`\`ts\n${source}\n\`\`\``} />,
     )
-    expect(container.querySelector('.syntax-keyword')).toHaveTextContent(
-      'const',
-    )
-    expect(container.querySelector('.syntax-string')).toHaveTextContent(
-      '"Hello"',
-    )
+    expect(container.querySelector('.hljs-keyword')).toHaveTextContent('const')
+    expect(container.querySelector('.hljs-string')).toHaveTextContent('"Hello"')
     await user.click(screen.getByRole('button', { name: 'Copy code' }))
     expect(await navigator.clipboard.readText()).toBe(source)
     expect(screen.getByRole('button', { name: 'Copy code' })).toHaveTextContent(
@@ -193,4 +189,49 @@ it('renders balanced URL parentheses and escaped Markdown as text', () => {
     screen.getByRole('link', { name: 'https://example.org' }),
   ).toBeInTheDocument()
   expect(screen.getByText(/\*literal\*/)).toBeInTheDocument()
+})
+
+it('supports GFM autolinks, aligned tables and literal raw HTML', () => {
+  const { container } = render(
+    <MarkdownMessage
+      content={
+        'Visit https://example.com\n\n| Left | Right |\n| :--- | ---: |\n| a | b |\n\n<div onclick="alert(1)">literal</div>'
+      }
+    />,
+  )
+  expect(
+    screen.getByRole('link', { name: 'https://example.com' }),
+  ).toHaveAttribute('rel', 'noopener noreferrer')
+  expect(screen.getByRole('columnheader', { name: 'Right' })).toHaveStyle({
+    textAlign: 'right',
+  })
+  expect(container.querySelector('[onclick]')).toBeNull()
+  expect(container.textContent).toContain(
+    '<div onclick="alert(1)">literal</div>',
+  )
+})
+
+it('copies updated streaming code with source whitespace and no highlighting markup', async () => {
+  const user = userEvent.setup()
+  const view = render(<MarkdownMessage content={'```js\nconst value ='} />)
+  expect(screen.getByLabelText('javascript code')).toHaveTextContent(
+    'const value =',
+  )
+  const source = 'const value = "<script>";\n\n'
+  view.rerender(<MarkdownMessage content={`\`\`\`js\n${source}\`\`\``} />)
+  await user.click(screen.getByRole('button', { name: 'Copy code' }))
+  expect(await navigator.clipboard.readText()).toBe(source.slice(0, -1))
+  expect(view.container.querySelector('script')).toBeNull()
+})
+
+it('blocks relative, data and encoded script links and images', () => {
+  const { container } = render(
+    <MarkdownMessage
+      content={
+        '[Relative](/private) [Data](data:text/html,bad) [Script](jav&#x61;script:alert) ![Tracker](data:image/svg+xml,bad)'
+      }
+    />,
+  )
+  expect(container.querySelector('a, img, script')).toBeNull()
+  expect(container).toHaveTextContent('Relative Data Script Tracker')
 })

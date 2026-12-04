@@ -1443,30 +1443,30 @@ select option {
 .code-block code {
   font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
 }
-.syntax-keyword {
+.hljs-keyword {
   color: #7b36a1;
   font-weight: 600;
 }
-.syntax-string {
+.hljs-string {
   color: #22633b;
 }
-.syntax-number {
+.hljs-number {
   color: #995219;
 }
-.syntax-comment {
+.hljs-comment {
   color: #636b7b;
   font-style: italic;
 }
-.dark .syntax-keyword {
+.dark .hljs-keyword {
   color: #d6a3ff;
 }
-.dark .syntax-string {
+.dark .hljs-string {
   color: #a3d9ad;
 }
-.dark .syntax-number {
+.dark .hljs-number {
   color: #f2be86;
 }
-.dark .syntax-comment {
+.dark .hljs-comment {
   color: #a1a8b8;
 }
 .message-editor {
